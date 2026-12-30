@@ -6,6 +6,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_constants.dart';
 import '../../widgets/transaction_title.dart';
 import 'add_transaction_screen.dart';
+import '../../widgets/app_drawer.dart';
 
 class TransactionListScreen extends StatefulWidget {
   const TransactionListScreen({super.key});
@@ -81,9 +82,18 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: const AppDrawer(selectedIndex: 1),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+leading: Builder(
+  builder: (context) => IconButton(
+    icon: const Icon(Icons.menu_rounded),
+    onPressed: () => Scaffold.of(context).openDrawer(),
+  ),
+),
         backgroundColor: AppColors.background,
         elevation: 0,
         surfaceTintColor: Colors.transparent,

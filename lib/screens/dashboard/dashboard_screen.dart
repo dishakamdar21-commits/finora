@@ -1,7 +1,8 @@
+
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
-import '../../widgets/app_sidebar.dart';
+import '../../widgets/app_drawer.dart';
 import '../transactions/transaction_list_screen.dart';
 import '../transactions/add_transaction_screen.dart';
 import '../budget/budget_screen.dart';
@@ -64,6 +65,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: dashboardBg,
 
+      drawer: const AppDrawer(selectedIndex: 0),
+
       bottomNavigationBar: LayoutBuilder(
         builder: (context, constraints) {
           if (MediaQuery.of(context).size.width >= 900) {
@@ -114,25 +117,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         },
       ),
 
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final isDesktop = width >= 900;
-
-          if (isDesktop) {
-            return Row(
-              children: [
-                AppSidebar(
-                  selectedIndex: _selectedIndex,
-                  onItemSelected: _onSidebarItemSelected,
-                ),
-                Expanded(child: _buildDashboard(context, isDesktop: true)),
-              ],
-            );
-          }
-
-          return _buildDashboard(context, isDesktop: false);
-        },
+      body: _buildDashboard(
+        context,
+        isDesktop: MediaQuery.of(context).size.width >= 900,
       ),
     );
   }
@@ -149,8 +136,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: Center(
         child: ConstrainedBox(
-          // IMPORTANT:
-          // Desktop content no longer stretches across the whole screen.
           constraints: BoxConstraints(
             maxWidth: isDesktop ? 1180 : double.infinity,
           ),
@@ -191,6 +176,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        Builder(
+          builder: (context) => IconButton(
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            icon: const Icon(
+              Icons.menu_rounded,
+              color: AppColors.primary,
+            ),
+            tooltip: 'Open menu',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(
+              minWidth: 36,
+              minHeight: 36,
+            ),
+          ),
+        ),
+
+        const SizedBox(width: 6),
+
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,10 +276,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: isDesktop ? 10 : 12,
           mainAxisSpacing: isDesktop ? 10 : 12,
-
-          // Smaller desktop cards.
           childAspectRatio: isDesktop ? 2.65 : 1.55,
-
           children: [
             _statCard(
               title: 'Total Balance',
@@ -360,9 +360,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-
           const Spacer(),
-
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -375,9 +373,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
-
           const SizedBox(height: 2),
-
           Text(
             change,
             maxLines: 1,
@@ -400,7 +396,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildMainAnalytics(bool isDesktop) {
     if (!isDesktop) {
       return Column(
-        children: [_spendingCard(), const SizedBox(height: 14), _budgetCard()],
+        children: [
+          _spendingCard(),
+          const SizedBox(height: 14),
+          _budgetCard(),
+        ],
       );
     }
 
@@ -440,7 +440,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         children: [
           const SizedBox(height: 10),
-
           SizedBox(
             height: 120,
             child: Row(
@@ -457,9 +456,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-
           const SizedBox(height: 10),
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
@@ -519,7 +516,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         children: [
           const SizedBox(height: 2),
-
           SizedBox(
             width: 128,
             height: 128,
@@ -567,9 +563,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-
           const SizedBox(height: 2),
-
           const Text(
             '₹10,150 spent',
             style: TextStyle(
@@ -578,16 +572,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               fontWeight: FontWeight.w800,
             ),
           ),
-
           const SizedBox(height: 2),
-
           const Text(
             '₹19,850 remaining',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 9),
           ),
-
           const SizedBox(height: 9),
-
           Row(
             children: [
               Expanded(
@@ -645,7 +635,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildCategoryAndSavings(bool isDesktop) {
     if (!isDesktop) {
       return Column(
-        children: [_categoryCard(), const SizedBox(height: 14), _savingsCard()],
+        children: [
+          _categoryCard(),
+          const SizedBox(height: 14),
+          _savingsCard(),
+        ],
       );
     }
 
@@ -666,7 +660,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         children: [
           const SizedBox(height: 10),
-
           Row(
             children: [
               Container(
@@ -682,9 +675,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   size: 22,
                 ),
               ),
-
               const SizedBox(width: 11),
-
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -711,7 +702,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
-
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
@@ -729,9 +719,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 13),
-
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: const LinearProgressIndicator(
@@ -741,9 +729,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               valueColor: AlwaysStoppedAnimation(AppColors.coral),
             ),
           ),
-
           const SizedBox(height: 7),
-
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -774,7 +760,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 9),
-
           Row(
             children: [
               Container(
@@ -790,9 +775,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   size: 22,
                 ),
               ),
-
               const SizedBox(width: 10),
-
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -816,7 +799,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
-
               const Text(
                 '58%',
                 style: TextStyle(
@@ -827,9 +809,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -847,9 +827,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 7),
-
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: const LinearProgressIndicator(
@@ -859,9 +837,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               valueColor: AlwaysStoppedAnimation(AppColors.emerald),
             ),
           ),
-
           const SizedBox(height: 7),
-
           const Text(
             'You are doing great! ✨',
             style: TextStyle(
@@ -993,9 +969,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               size: 20,
             ),
           ),
-
           const SizedBox(height: 11),
-
           const Text(
             'Money Insight',
             style: TextStyle(
@@ -1004,9 +978,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               fontWeight: FontWeight.w800,
             ),
           ),
-
           const SizedBox(height: 6),
-
           const Text(
             'You spent 18% less on food this month. That means your spending habits are moving in the right direction.',
             style: TextStyle(
@@ -1015,9 +987,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               height: 1.45,
             ),
           ),
-
           const SizedBox(height: 11),
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
             decoration: BoxDecoration(
@@ -1107,10 +1077,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 7), trailing],
+              if (trailing != null) ...[
+                const SizedBox(width: 7),
+                trailing,
+              ],
             ],
           ),
-
           child,
         ],
       ),
@@ -1174,9 +1146,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             child: Icon(icon, size: 16, color: iconColor),
           ),
-
           const SizedBox(width: 9),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1202,9 +1172,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-
           const SizedBox(width: 8),
-
           Text(
             amount,
             style: TextStyle(

@@ -1,6 +1,10 @@
+
 import 'package:flutter/material.dart';
 
 import 'screens/dashboard/dashboard_screen.dart';
+import 'screens/transactions/transaction_list_screen.dart';
+import 'screens/budget/budget_screen.dart';
+import 'screens/settings/settings_screen.dart';
 import 'utils/app_theme.dart';
 
 void main() {
@@ -16,7 +20,13 @@ class FinoraApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Finora',
       theme: AppTheme.lightTheme,
-      home: const DashboardScreen(),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const DashboardScreen(),
+        '/transactions': (context) => const TransactionListScreen(),
+        '/budget': (context) => const BudgetScreen(),
+        '/settings': (context) => const SettingsScreen(),
+      },
     );
   }
 }
