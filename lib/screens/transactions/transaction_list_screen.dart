@@ -5,8 +5,8 @@ import '../../services/transaction_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_constants.dart';
 import '../../widgets/transaction_title.dart';
-import 'add_transaction_screen.dart';
 import '../../widgets/app_drawer.dart';
+import 'add_transaction_screen.dart';
 
 class TransactionListScreen extends StatefulWidget {
   const TransactionListScreen({super.key});
@@ -150,17 +150,7 @@ leading: Builder(
                 ],
               ),
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openAddTransaction,
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
-        elevation: 5,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Add Transaction',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
+     
     );
   }
 
@@ -474,14 +464,7 @@ leading: Builder(
                   height: 1.5,
                 ),
               ),
-              if (_transactions.isEmpty) ...[
-                const SizedBox(height: 20),
-                ElevatedButton.icon(
-                  onPressed: _openAddTransaction,
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Add Transaction'),
-                ),
-              ],
+             
             ],
           ),
         ),
@@ -519,16 +502,7 @@ leading: Builder(
     );
   }
 
-  Future<void> _openAddTransaction() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const AddTransactionScreen()),
-    );
-
-    if (result == true) {
-      await _loadTransactions();
-    }
-  }
+ 
 
   Future<void> _editTransaction(TransactionModel transaction) async {
     final result = await Navigator.push(

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/app_drawer.dart';
 import '../transactions/transaction_list_screen.dart';
-import '../transactions/add_transaction_screen.dart';
 import '../budget/budget_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -49,16 +48,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Future<void> _openAddTransaction() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
-    );
-
-    if (result == true && mounted) {
-      setState(() {});
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -240,23 +229,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
         const SizedBox(width: 10),
 
-        ElevatedButton.icon(
-          onPressed: _openAddTransaction,
-          icon: const Icon(Icons.add_rounded, size: 17),
-          label: Text(isDesktop ? 'Add Transaction' : 'Add'),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.white,
-            elevation: 0,
-            padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? 15 : 12,
-              vertical: 11,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(11),
-            ),
-          ),
-        ),
+      
       ],
     );
   }
