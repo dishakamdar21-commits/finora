@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../utils/app_colors.dart';
 import '../../utils/app_constants.dart';
@@ -15,6 +16,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _notificationsEnabled = true;
   bool _showBalance = true;
 
+  Future<void> _downloadWindowsApp() async {
+    final uri = Uri.parse(
+      'https://github.com/dishakamdar21-commits/finora/releases/download/finora-windows-latest/Finora_Setup.exe',
+    );
+
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!launched && mounted) {
+        _showMessage('Unable to open Windows installer download.');
+      }
+    } catch (_) {
+      if (mounted) {
+        _showMessage('Download link could not be opened.');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -22,12 +44,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       drawer: const AppDrawer(selectedIndex: 3),
       appBar: AppBar(
         automaticallyImplyLeading: false,
-leading: Builder(
-  builder: (context) => IconButton(
-    icon: const Icon(Icons.menu_rounded),
-    onPressed: () => Scaffold.of(context).openDrawer(),
-  ),
-),
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu_rounded),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
         backgroundColor: AppColors.background,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -60,19 +82,13 @@ leading: Builder(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildProfileCard(),
-
                   const SizedBox(height: 20),
-
                   _buildSectionTitle('Preferences'),
                   const SizedBox(height: 10),
-
                   _buildPreferencesCard(),
-
                   const SizedBox(height: 22),
-
                   _buildSectionTitle('About Finora'),
                   const SizedBox(height: 10),
-
                   _buildAboutCard(),
                 ],
               ),
@@ -128,9 +144,7 @@ leading: Builder(
               size: 29,
             ),
           ),
-
           const SizedBox(width: 15),
-
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +165,6 @@ leading: Builder(
               ],
             ),
           ),
-
           Material(
             color: Colors.white.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(11),
@@ -199,7 +212,6 @@ leading: Builder(
               setState(() {
                 _notificationsEnabled = value;
               });
-
               _showMessage(
                 value ? 'Notifications enabled' : 'Notifications disabled',
               );
@@ -222,14 +234,12 @@ leading: Builder(
               style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
             ),
           ),
-
           const Divider(
             height: 1,
             indent: 72,
             endIndent: 17,
             color: AppColors.divider,
           ),
-
           SwitchListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 17,
@@ -242,7 +252,6 @@ leading: Builder(
               setState(() {
                 _showBalance = value;
               });
-
               _showMessage(
                 value
                     ? 'Balance visibility enabled'
@@ -267,14 +276,12 @@ leading: Builder(
               style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
             ),
           ),
-
           const Divider(
             height: 1,
             indent: 72,
             endIndent: 17,
             color: AppColors.divider,
           ),
-
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 17,
@@ -348,14 +355,12 @@ leading: Builder(
               ),
             ),
           ),
-
           const Divider(
             height: 1,
             indent: 72,
             endIndent: 17,
             color: AppColors.divider,
           ),
-
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 17,
@@ -379,7 +384,6 @@ leading: Builder(
               style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
             ),
           ),
-
           const Divider(
             height: 1,
             indent: 72,
@@ -387,6 +391,42 @@ leading: Builder(
             color: AppColors.divider,
           ),
 
+          // Download Windows App
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 17,
+              vertical: 6,
+            ),
+            leading: _settingIcon(
+              Icons.desktop_windows_rounded,
+              AppColors.mint,
+              AppColors.primary,
+            ),
+            title: const Text(
+              'Download Windows App',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: const Text(
+              'Install Finora on your Windows PC',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
+            ),
+            trailing: const Icon(
+              Icons.download_rounded,
+              color: AppColors.primary,
+              size: 21,
+            ),
+            onTap: _downloadWindowsApp,
+          ),
+          const Divider(
+            height: 1,
+            indent: 72,
+            endIndent: 17,
+            color: AppColors.divider,
+          ),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 17,
