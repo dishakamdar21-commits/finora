@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/transactions/transaction_list_screen.dart';

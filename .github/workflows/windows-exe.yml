@@ -1,0 +1,101 @@
+
+name: Build Finora Windows Installer
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finora-windows-build
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows application
+        run: flutter build windows --release
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Create Finora installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+
+          $iss = @"
+          [Setup]
+          AppId={{A82D42F1-91B2-4A30-9C61-52A7F1E82011}
+          AppName=Finora
+          AppVersion=1.0.0
+          AppPublisher=Finora
+          DefaultDirName={localappdata}\Programs\Finora
+          DefaultGroupName=Finora
+          OutputDir=dist
+          OutputBaseFilename=Finora_Setup
+          Compression=lzma
+          SolidCompression=yes
+          PrivilegesRequired=lowest
+          Uninstallable=yes
+
+          [Files]
+          Source: "$env:GITHUB_WORKSPACE\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{autoprograms}\Finora"; Filename: "{app}\finora.exe"
+          Name: "{autodesktop}\Finora"; Filename: "{app}\finora.exe"
+
+          [Run]
+          Filename: "{app}\finora.exe"; Description: "Launch Finora"; Flags: postinstall nowait skipifsilent
+          "@
+
+          $issPath = Join-Path $env:RUNNER_TEMP "Finora_Setup.iss"
+          Set-Content -Path $issPath -Value $iss -Encoding UTF8
+
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+
+          if (!(Test-Path $compiler)) {
+            throw "Inno Setup compiler not found"
+          }
+
+          & $compiler $issPath
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Installer generation failed"
+          }
+
+          if (!(Test-Path "dist\Finora_Setup.exe")) {
+            throw "Setup.exe was not generated"
+          }
+
+      - name: Publish Windows installer
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: finora-windows-latest
+          name: Finora Windows Installer
+          body: Latest Finora Windows installer.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: dist/Finora_Setup.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
