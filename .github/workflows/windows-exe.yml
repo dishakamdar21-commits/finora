@@ -49,7 +49,7 @@ jobs:
           AppPublisher=Finora
           DefaultDirName={localappdata}\Programs\Finora
           DefaultGroupName=Finora
-          OutputDir=dist
+          OutputDir=$env:GITHUB_WORKSPACE\dist
           OutputBaseFilename=Finora_Setup
           Compression=lzma
           SolidCompression=yes
@@ -99,3 +99,4 @@ jobs:
           files: dist/Finora_Setup.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
